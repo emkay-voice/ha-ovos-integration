@@ -204,7 +204,7 @@ What HA uses today: `GET /config/quick`, `POST /config/quick`, `GET /health`,
 `GET /skills`, `GET /skills/{id}`, `PUT /skills/{id}`, `GET /config/merged`,
 `PUT /skills/{id}/enabled`, `GET /updates`, `GET`/`POST /updates/channel`,
 `GET /backup` (binary), `POST /system/{restart_services|reboot}`.
-[ovos-phal-plugin-ha-link](https://github.com/andlo/ovos-phal-plugin-ha-link)
+[ovos-phal-plugin-ha-link](https://github.com/emkay-voice/ovos-phal-plugin-ha-link)
 does the device's side on an ordinary OVOS.
 
 ## 7. A hub and its satellites
@@ -230,7 +230,7 @@ doesn't log in to HA itself.
 A `via_device` is only accepted for a hub that is connected and accepted on
 the same connection; `ovos/forget` only for a satellite of such a hub.
 
-[ovos-phal-plugin-ha-link](https://github.com/andlo/ovos-phal-plugin-ha-link)
+[ovos-phal-plugin-ha-link](https://github.com/emkay-voice/ovos-phal-plugin-ha-link)
 does this on a hivemind-core master: it follows `hive.client.connect` /
 `hive.client.disconnect`, tells a satellite's messages apart by its peer
 (`context["source"]` / `context["destination"]`), and sends what HA asks of a

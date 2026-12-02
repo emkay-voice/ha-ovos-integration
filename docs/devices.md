@@ -113,7 +113,7 @@ never the path, the query or the body:
 ```
 
 Emkay sends it from its network log; on an ordinary OVOS,
-[ovos-phal-plugin-ha-link](https://github.com/andlo/ovos-phal-plugin-ha-link)
+[ovos-phal-plugin-ha-link](https://github.com/emkay-voice/ovos-phal-plugin-ha-link)
 will (#15, #16).
 
 ## As an Assist satellite

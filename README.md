@@ -20,7 +20,7 @@ The device connects **to** Home Assistant, so it works for browsers and behind N
 2. Point the device at Home Assistant and log in:
    - **Emkay**: ⚙ → *Where should Emkay think?* → *Connect to my Home Assistant* (with Emkay thinking on the device), or Home Assistant as the brain (an Assist satellite).
    - **Emkay Home**: the **Home Assistant** card on the house page. Its Emkays come along by themselves.
-   - **Any other OVOS**: [ovos-phal-plugin-ha-link](https://github.com/andlo/ovos-phal-plugin-ha-link), a PHAL plugin, with Home Assistant's address and a long-lived token in `mycroft.conf`. With [ovos-assist-pipeline-plugin](https://github.com/emkay-voice/ovos-assist-pipeline-plugin) next to it, what Assist knows ("turn off the light on the stairs") goes to Home Assistant. ([`tools/ovos_ha_bridge.py`](tools/ovos_ha_bridge.py) is a small reference client.)
+   - **Any other OVOS**: [ovos-phal-plugin-ha-link](https://github.com/emkay-voice/ovos-phal-plugin-ha-link), a PHAL plugin, with Home Assistant's address and a long-lived token in `mycroft.conf`. With [ovos-assist-pipeline-plugin](https://github.com/emkay-voice/ovos-assist-pipeline-plugin) next to it, what Assist knows ("turn off the light on the stairs") goes to Home Assistant. ([`tools/ovos_ha_bridge.py`](tools/ovos_ha_bridge.py) is a small reference client.)
 3. The device appears under **Settings → Devices & services → Discovered**. Add it.
 
 - [docs/devices.md](docs/devices.md) – the entities and actions, and the bus messages behind them
