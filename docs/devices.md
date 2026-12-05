@@ -1,9 +1,9 @@
 # OpenVoiceOS devices in Home Assistant: entities from the bus
 
-What a device gets in HA ([#10](https://github.com/andlo/ha-ovos-integration/issues/10)).
+What a device gets in HA ([#10](https://github.com/emkay-voice/ha-ovos-integration/issues/10)).
 Everything comes from OVOS bus messages, so it is the same for every kind of
 OVOS and every way it connects ([inbound](protocol.md) today, HiveMind with
-[#8](https://github.com/andlo/ha-ovos-integration/issues/8)).
+[#8](https://github.com/emkay-voice/ha-ovos-integration/issues/8)).
 
 What a device can do is found by **asking it over the bus** when it connects:
 if it answers `mycroft.volume.get`, it has a volume; if it answers

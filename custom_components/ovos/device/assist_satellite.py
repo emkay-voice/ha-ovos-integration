@@ -6,9 +6,6 @@ speaking" sensitivity are chosen in HA, automations can announce on it and
 start a conversation, and it can run timers. HA's pipeline is the brain;
 the OVOS device is the ears, the mouth and the face.
 
-This is the other way round from haos-ovos-addons, where OVOS sits *inside*
-HA's pipeline as the conversation agent.
-
 How the audio gets here: the device keeps its own wake word ("hey emkay" on
 Emkay), then streams the recording over its WebSocket connection to HA
 (ovos/satellite/run, satellite.py), and this entity runs the pipeline
@@ -25,7 +22,6 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterable, Callable
 import logging
-from typing import Any
 
 from homeassistant.components.assist_pipeline import PipelineEvent, PipelineStage
 from homeassistant.components.assist_satellite import (

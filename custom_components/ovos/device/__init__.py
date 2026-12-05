@@ -1,8 +1,4 @@
-"""General OVOS devices (issue #7): one config entry per OpenVoiceOS device.
-
-The add-on entry (haos-ovos-addons' shared config) is set up in the
-integration's own __init__.py as before; device entries are set up here.
-"""
+"""One config entry per OpenVoiceOS device (issue #7)."""
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry

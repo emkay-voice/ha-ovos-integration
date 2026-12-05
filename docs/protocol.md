@@ -1,7 +1,7 @@
 # OVOS → Home Assistant: the inbound protocol (version 1)
 
 How an OpenVoiceOS device connects **to** Home Assistant and carries its bus
-over HA's WebSocket API ([#9](https://github.com/andlo/ha-ovos-integration/issues/9)).
+over HA's WebSocket API ([#9](https://github.com/emkay-voice/ha-ovos-integration/issues/9)).
 It is for devices HA can't reach: [Emkay](https://emkay.ai) in a browser (a
 browser can't accept connections) and devices behind NAT. Any OVOS client can
 use it – [`tools/ovos_ha_bridge.py`](../tools/ovos_ha_bridge.py) is a small
@@ -130,7 +130,7 @@ brain works:
 ## 5. As an Assist satellite
 
 A device that sends `"satellite": true` in `ovos/connect` becomes an Assist
-satellite in HA ([#11](https://github.com/andlo/ha-ovos-integration/issues/11)):
+satellite in HA ([#11](https://github.com/emkay-voice/ha-ovos-integration/issues/11)):
 an `assist_satellite` entity, and the *Assistant* (pipeline) and *Finished
 speaking detection* selects next to it. HA then runs the pipeline chosen
 for the device. Automations can announce on it and start a conversation,
