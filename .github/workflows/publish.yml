@@ -1,0 +1,79 @@
+# Check every push and pull request: Home Assistant's hassfest, HACS'
+# validation and the tests. A version tag (vX.Y.Z, matching `version` in
+# custom_components/ovos/manifest.json) makes a GitHub release, which is what
+# HACS offers as an update. No PyPI: a Home Assistant integration isn't a wheel.
+name: Check and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          # the repo is new to HACS' default list, and topics/brands are
+          # checked by HACS only for that list
+          ignore: brands
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q pytest
+      - run: pytest -q tests
+
+  # A GitHub release for the tag, with the commits since the previous tag as
+  # release notes. Alpha/beta/rc tags (v0.9.1a1) become pre-releases.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [hassfest, hacs, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ver=$(python3 -c "import json; print(json.load(open('custom_components/ovos/manifest.json'))['version'])")
+          [ "v$ver" = "$TAG" ] || { echo "Tag $TAG doesn't match manifest version $ver"; exit 1; }
+          prev=$(git describe --tags --abbrev=0 --match 'v*' "$TAG^" 2>/dev/null || true)
+          {
+            if [ -n "$prev" ]; then
+              echo "## What's new since $prev"; echo
+              git log --no-merges --reverse --format='- %s' "$prev..$TAG"
+            else
+              echo "## First release"; echo
+              git log --no-merges --reverse --format='- %s' "$TAG"
+            fi | grep -vE '^- v?[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?$'
+            echo; echo "## Install"; echo
+            echo "With HACS (custom repository \`https://github.com/$GITHUB_REPOSITORY\`, type Integration), or copy \`custom_components/ovos\` into Home Assistant's \`config/custom_components/\`."
+            [ -n "$prev" ] && { echo; echo "[Full changelog](https://github.com/$GITHUB_REPOSITORY/compare/$prev...$TAG)"; }
+          } > notes.md
+          pre=""
+          if [[ "$TAG" =~ (a|b|rc)[0-9]+$ ]]; then pre="--prerelease"; fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" --notes-file notes.md --verify-tag $pre
