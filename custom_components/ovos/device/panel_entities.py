@@ -14,10 +14,22 @@ from homeassistant.components.text import TextEntity, TextMode
 from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 
-from ..skill_settings import SENSITIVE_NAME_HINTS, prettify_skill_id
 from .bus import OvosDevice
 from .entity import OvosDeviceEntity
 from .panel import CAP_PANEL, PanelCoordinator
+
+# A skill setting whose name has one of these in it never becomes an entity:
+# an entity's state is kept in HA's history and shown in the API and logbook,
+# so a password or token would stay visible. Change those on the device.
+SENSITIVE_NAME_HINTS = ("key", "token", "secret", "password")
+
+
+def prettify_skill_id(skill_id: str) -> str:
+    """A readable name for a skill that doesn't give one:
+    "ovos-skill-wiki-offline.andlo" -> "Wiki Offline"."""
+    base = skill_id.split(".", 1)[0]
+    base = base[len("ovos-skill-"):] if base.startswith("ovos-skill-") else base
+    return base.replace("-", " ").replace("_", " ").title() or skill_id
 
 
 def coordinator(device: OvosDevice) -> PanelCoordinator:

@@ -2,132 +2,20 @@
   "config": {
     "step": {
       "user": {
-        "title": "OpenVoiceOS",
-        "description": "What do you want to add?",
-        "menu_options": {
-          "addons": "The OpenVoiceOS add-ons on this Home Assistant (haos-ovos-addons)",
-          "device": "An OpenVoiceOS device"
-        }
-      },
-      "addons": {
-        "title": "OpenVoiceOS add-ons (haos-ovos-addons)",
-        "description": "Pre-filled from your Home Assistant settings where possible — edit anything that doesn't match what you want OVOS to use.",
-        "data": {
-          "lang": "Language",
-          "latitude": "Latitude",
-          "longitude": "Longitude",
-          "timezone": "Timezone",
-          "system_unit": "System unit"
-        }
+        "title": "Let OpenVoiceOS devices connect",
+        "description": "OpenVoiceOS devices that can't be reached from Home Assistant – Emkay in a browser, devices behind NAT – connect to Home Assistant themselves, logged in as a Home Assistant user.\n\nAllow that? Each device that connects is then shown under **Discovered**, and only becomes a device here when you add it."
       },
       "discovery_confirm": {
         "title": "New OpenVoiceOS device",
         "description": "**{name}** ({model}) wants to join Home Assistant, logged in as {user}.\n\nAdd it? It gets a device here with its volume, listening, state and whatever else it can do, and automations can make it speak."
-      },
-      "device": {
-        "title": "Let OpenVoiceOS devices connect",
-        "description": "OpenVoiceOS devices that can't be reached from Home Assistant – Emkay in a browser, devices behind NAT – connect to Home Assistant themselves, logged in as a Home Assistant user.\n\nAllow that? Each device that connects is then shown under **Discovered**, and only becomes a device here when you add it."
       }
     },
     "abort": {
       "already_configured": "Already configured.",
       "already_in_progress": "This device is already waiting to be added.",
-      "device_connects_itself": "OpenVoiceOS devices may already connect to this Home Assistant. A device adds itself: point it at this Home Assistant (in Emkay: ⚙ → “Where should Emkay think?” → Home Assistant; for any other OVOS, tools/ovos_ha_bridge.py in the integration's repository) and log in. It then shows up under **Discovered**, ready to add. Connecting to a device over HiveMind is coming (issue #8)."
+      "device_connects_itself": "OpenVoiceOS devices may already connect to this Home Assistant. A device adds itself: point it at this Home Assistant (in Emkay: ⚙ → “Where should Emkay think?” → Home Assistant; for any other OVOS, the PHAL plugin ovos-phal-plugin-ha-link) and log in. It then shows up under **Discovered**, ready to add. Connecting to a device over HiveMind is coming (issue #8)."
     },
     "flow_title": "{name}"
-  },
-  "config_subentries": {
-    "skill": {
-      "title": "OVOS skill",
-      "initiate_flow": {
-        "user": "Add skill"
-      },
-      "step": {
-        "user": {
-          "title": "Add an OVOS skill",
-          "description": "Choose where this skill comes from.",
-          "data": {
-            "source_type": "Source"
-          }
-        },
-        "curated": {
-          "title": "Add an OVOS skill",
-          "description": "Pick a skill from the curated catalog to install.",
-          "data": {
-            "skill_id": "Skill"
-          }
-        },
-        "confirm": {
-          "title": "{name}",
-          "description": "{description}"
-        },
-        "extra": {
-          "title": "Add an extra skill",
-          "description": "Type a PyPI package name or a git URL. Installed exactly as given, no verification -- see the ovos-skills-extra add-on's own DOCS.md.",
-          "data": {
-            "source": "PyPI package name or git URL"
-          }
-        },
-        "reconfigure_fields": {
-          "title": "Skill settings",
-          "description": "This skill's settingsmeta.json only uses field types we've confirmed how to map to a real form (checkboxes)."
-        }
-      },
-      "abort": {
-        "no_api_url": "Set the \"Skills API URL\" text field (under the OpenVoiceOS integration's own entities) to your ovos-skills add-on's address first, e.g. http://<hostname>:8500.",
-        "catalog_unreachable": "Could not reach the skill catalog via the configured Skills API URL.",
-        "all_curated_skills_installed": "Every skill in the curated catalog is already installed.",
-        "unknown_skill": "That skill could not be found in the catalog.",
-        "install_request_failed": "Could not start the install — check that the ovos-skills add-on is running and the Skills API URL is correct.",
-        "settings_write_failed": "Could not save settings — check that the ovos-skills add-on is running and the Skills API URL is correct.",
-        "no_settings_available": "This skill doesn't have any settings that can be edited here yet. That usually means it hasn't loaded and saved its own settings file yet -- try again in a minute, or after restarting the ovos-skills add-on.",
-        "install_timed_out": "The install is taking longer than expected (over 3 minutes). It may still finish in the background — check the ovos-skills add-on's log, then try adding this skill again.",
-        "install_failed": "The install failed: {error}",
-        "no_extra_api_url": "Set the \"Skills Extra API URL\" text field (under the OpenVoiceOS integration's own entities) to your ovos-skills-extra add-on's address first, e.g. http://<hostname>:8502."
-      }
-    },
-    "autoconfigure": {
-      "title": "OVOS voice setup",
-      "initiate_flow": {
-        "user": "Autoconfigure voice"
-      },
-      "step": {
-        "user": {
-          "title": "Autoconfigure text-to-speech & speech-to-text",
-          "description": "Automatically picks a text-to-speech and speech-to-text engine for a language, based on whether you want it to work offline or online, and a male or female voice. This writes into the settings your TTS/STT/wake word add-ons already read, so they'll use it the next time they restart. Setting up each add-on's own 'plugin' field directly, or editing the shared config file by hand, both still work exactly as before -- this is just a guided shortcut to the same setting.",
-          "data": {
-            "lang": "Language",
-            "mode": "Voice mode",
-            "voice": "Voice gender"
-          }
-        }
-      },
-      "abort": {
-        "no_core_api_url": "Set the \"Core API URL\" text field (under the OpenVoiceOS integration's own entities) to your ovos-core add-on's address first, e.g. http://<hostname>:8500.",
-        "core_unreachable": "Couldn't reach the ovos-core add-on at the configured Core API URL. This feature needs ovos-core installed and running.",
-        "autoconfigure_failed": "Something went wrong picking a text-to-speech/speech-to-text engine. Check that the ovos-core add-on is running and the Core API URL is correct.",
-        "autoconfigure_nothing_found": "No text-to-speech/speech-to-text option was found for **{lang}** with that combination.\n\nTry a different voice mode or gender, or leave voice gender unset.",
-        "autoconfigure_success": "Set up for **{lang}**.\n\n- Text-to-speech: `{tts_module}`\n- Speech-to-text: `{stt_module}`\n\nRestart the TTS/STT add-ons to use these. If either one doesn't start afterwards, add its name under that add-on's own \"Extra pip packages\" setting."
-      }
-    },
-    "core_settings": {
-      "title": "OVOS Core Settings",
-      "initiate_flow": {
-        "user": "Core Settings"
-      },
-      "abort": {
-        "already_configured": "There's already one Core Settings device -- it holds every global OVOS setting (language, units, location, and more) and is created automatically. Find it under this integration's own devices rather than adding another."
-      }
-    },
-    "persona": {
-      "title": "OVOS Persona",
-      "initiate_flow": {
-        "user": "Persona"
-      },
-      "abort": {
-        "already_configured": "There's already one Persona device -- it holds the solver list, reachability, and fallback-skill button, and is created automatically. Find it under this integration's own devices rather than adding another."
-      }
-    }
   },
   "entity": {
     "number": {

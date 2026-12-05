@@ -8,7 +8,6 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 
-from ..const import DOMAIN
 from .bus import CAP_NETLOG, STATES, OvosDevice
 from . import panel_entities
 from .entity import CAP_BASE, OvosDeviceEntity, setup_capabilities

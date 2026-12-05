@@ -6,7 +6,7 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import EntityCategory
 
-from .bus import CAP_KIOSK, CAP_LOCAL_ONLY, CAP_MIC, CAP_VOLUME, OvosDevice
+from .bus import OvosDevice
 from . import panel_entities
 from .entity import OvosDeviceEntity, setup_capabilities
 from .panel import CAP_PANEL

@@ -1,2 +1,2 @@
-"""assist_satellite: only device entries that send audio have one (issue #11)."""
+"""assist_satellite: the device entities live in device/assist_satellite.py."""
 from .device.assist_satellite import async_setup_entry  # noqa: F401

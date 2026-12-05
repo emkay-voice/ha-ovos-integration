@@ -1,2 +1,2 @@
-"""event: a device's network requests (issue #16, device/event.py)."""
+"""event: the device entities live in device/event.py."""
 from .device.event import async_setup_entry  # noqa: F401
