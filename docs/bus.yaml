@@ -1,0 +1,123 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+about: >-
+  This is a Home Assistant integration, not an OVOS plugin: it never sits on an OVOS
+  bus itself. A device connects to Home Assistant (ovos/connect, docs/protocol.md) –
+  in Emkay through ovos-PHAL-plugin-ha-link – and the messages below travel over that
+  connection. The ovos.send_message service can also put any message on a device's
+  bus. "Sends" are put on the device's bus by Home Assistant; "hears" are the
+  device's messages that Home Assistant asks to have forwarded (FORWARD_TYPES in
+  custom_components/ovos/device/bus.py).
+
+emits:
+  mycroft.volume.get:
+    when: the device (re)connects – asks for the volume, to know it has one
+    reply: mycroft.volume.get.response
+    group: read
+  mycroft.mic.get_status:
+    when: the device (re)connects, and after the device toggled its microphone
+    reply: mycroft.mic.get_status.response
+    group: read
+  ovos.local_only.status:
+    when: the device (re)connects – asks whether it is in local-only mode
+    reply: ovos.local_only.status.response
+    group: read
+  ovos.kiosk.status:
+    when: the device (re)connects – asks whether it is a kiosk that can keep its screen awake
+    reply: ovos.kiosk.status.response
+    group: read
+  mycroft.volume.set:
+    when: the volume is set from the media player or the volume number in Home Assistant
+    data: {percent: 0.0–1.0, play_sound: false}
+    group: control
+  mycroft.volume.mute:
+    when: the speaker is muted from Home Assistant (media player or switch)
+    group: control
+  mycroft.volume.unmute:
+    when: the speaker is unmuted from Home Assistant
+    group: control
+  mycroft.mic.mute:
+    when: the microphone switch is turned off in Home Assistant
+    group: control
+  mycroft.mic.unmute:
+    when: the microphone switch is turned on in Home Assistant
+    group: control
+  mycroft.mic.listen:
+    when: the "listen" button is pressed in Home Assistant
+    group: control
+  mycroft.stop:
+    when: the "stop" button is pressed in Home Assistant
+    group: control
+  ovos.local_only:
+    when: the local-only switch is changed in Home Assistant
+    data: {enabled: bool}
+    group: control
+  ovos.kiosk.keep_awake:
+    when: the keep-awake switch is changed in Home Assistant
+    data: {enabled: bool}
+    reply: ovos.kiosk.keep_awake.response
+    group: control
+  speak:
+    when: notify.send_message is called for the device's "say" entity
+    data: {utterance: str, lang: str}
+    group: control
+  recognizer_loop:utterance:
+    when: the ovos.ask service is called – the device hears the sentence as if spoken
+    data: {utterances: [str], lang: str}
+    group: control
+
+listens:
+  recognizer_loop:wakeword:
+    does: the device's state becomes listening
+  recognizer_loop:record_begin:
+    does: the device's state becomes listening
+  recognizer_loop:record_end:
+    does: the device's state becomes thinking
+  recognizer_loop:utterance:
+    does: keeps the sentence as the device's last question; the state becomes thinking
+  speak:
+    does: keeps what was said as the device's last answer
+  recognizer_loop:audio_output_start:
+    does: the device's state becomes speaking
+  recognizer_loop:audio_output_end:
+    does: the device's state becomes idle
+  mycroft.stop:
+    does: the device's state becomes idle
+  ovos.utterance.handled:
+    does: a question nothing answered out loud – the state goes from thinking back to idle
+  recognizer_loop:sleep:
+    does: the device's state becomes sleeping
+  recognizer_loop:wake_up:
+    does: the device's state becomes idle
+  mycroft.volume.get.response:
+    does: sets the volume and speaker-muted entities, and adds them the first time
+    data: {percent: 0.0–1.0, muted: bool}
+  mycroft.mic.get_status.response:
+    does: sets the microphone switch, and adds it the first time
+    data: {muted: bool}
+  mycroft.mic.mute:
+    does: the microphone switch shows muted
+  mycroft.mic.unmute:
+    does: the microphone switch shows unmuted
+  mycroft.mic.mute.toggle:
+    does: asks the device again (mycroft.mic.get_status), as a toggle doesn't say which way it went
+  ovos.local_only.status.response:
+    does: sets the local-only switch, and adds it the first time
+    data: {enabled: bool}
+  ovos.local_only.changed:
+    does: sets the local-only switch when it was changed on the device
+    data: {enabled: bool}
+  ovos.kiosk.status.response:
+    does: sets the keep-awake switch, and adds it the first time if the device is a kiosk
+    data: {keep_awake: bool, supported: bool}
+  ovos.kiosk.keep_awake.response:
+    does: sets the keep-awake switch
+    data: {keep_awake: bool}
+  ovos.phal.sensor:
+    does: makes or updates a sensor in Home Assistant for one of the device's sensors (ovos-PHAL-sensors)
+  ovos.phal.binary_sensor:
+    does: makes or updates a binary sensor in Home Assistant for one of the device's sensors
+  ovos.network.request:
+    does: adds one line to the device's network log in Home Assistant, and counts it by kind
+    data: {kind: self|stt|tts|translate|wikipedia|models|store|packages|pyodide|github|weather|radio|other}
