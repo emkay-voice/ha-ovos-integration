@@ -101,7 +101,11 @@ session, so OVOS treats them as the device's own).
 Device → HA: the types in `ready.forward` – state (`recognizer_loop:*`,
 `speak`, `ovos.utterance.handled`), the answers to HA's questions
 (`*.response`), and the device's own sensors (`ovos.phal.sensor`,
-`ovos.phal.binary_sensor`). Sending more is harmless but wasted. A device that
+`ovos.phal.binary_sensor`). Sending more is harmless but wasted.
+The state messages are listed under their new `ovos.*` names too
+(`ovos.utterance.speak`, `ovos.listener.record.started` …): an OVOS on the
+alpha channel sends both names, and HA drops the second as a copy
+([ovos-bus-names](https://github.com/emkay-voice/ovos-bus-names)). A device that
 *is* the bus (Emkay with the Home Assistant brain) answers HA's questions
 itself. [devices.md](devices.md) has what each message does in HA.
 

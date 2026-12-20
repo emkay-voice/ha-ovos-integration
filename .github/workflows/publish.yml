@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install -q pytest
+      - run: pip install -q pytest ovos-bus-names
       - run: pytest -q tests
 
   # A GitHub release for the tag, with the commits since the previous tag as
