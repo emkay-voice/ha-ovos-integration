@@ -26,6 +26,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
+from ovos_bus_names import Mirror, both, legacy
 
 from ..const import CONF_DEVICE_ID, SIGNAL_NEW_CAPABILITY
 
@@ -69,12 +70,15 @@ THINKING_TIMEOUT = 30
 # "ready" event, so a client bridging a whole OVOS bus can forward just
 # these instead of everything (docs/protocol.md).
 FORWARD_TYPES = sorted({
-    # state
-    "recognizer_loop:wakeword", "recognizer_loop:record_begin",
-    "recognizer_loop:record_end", "recognizer_loop:utterance",
-    "recognizer_loop:audio_output_start", "recognizer_loop:audio_output_end",
-    "recognizer_loop:sleep", "recognizer_loop:wake_up",
-    "ovos.utterance.handled", "mycroft.stop", "speak",
+    # state - under the old names and the ovos.* ones (ovos-bus-names): a
+    # stable OVOS sends the old, an alpha one both, and the copy is dropped
+    *(name for msg_type in (
+        "recognizer_loop:wakeword", "recognizer_loop:record_begin",
+        "recognizer_loop:record_end", "recognizer_loop:utterance",
+        "recognizer_loop:audio_output_start", "recognizer_loop:audio_output_end",
+        "recognizer_loop:sleep", "recognizer_loop:wake_up",
+        "ovos.utterance.handled", "mycroft.stop", "speak",
+    ) for name in both(msg_type)),
     # answers to the probes, and changes made on the device itself
     *(f"{t}.response" for t in PROBES),
     "mycroft.mic.mute", "mycroft.mic.unmute", "mycroft.mic.mute.toggle",
@@ -137,6 +141,8 @@ class OvosDevice:
         self._update_listeners: list[Callable[[], None]] = []
         self._listeners: dict[str, list[Callable[[dict], None]]] = {}
         self._waiters: dict[str, list[asyncio.Future]] = {}
+        # a message the device's bus sent under both its names arrives twice
+        self._mirror = Mirror()
 
     # --- connection ------------------------------------------------------
 
@@ -227,10 +233,12 @@ class OvosDevice:
         data = message.get("data") or {}
         if not isinstance(msg_type, str) or not isinstance(data, dict):
             return
+        if self._mirror.is_copy(msg_type, data, message.get("context")):
+            return
         for fut in self._waiters.pop(msg_type, []):
             if not fut.done():
                 fut.set_result(data)
-        changed = self._update_from(msg_type, data)
+        changed = self._update_from(legacy(msg_type), data)    # either name, as the old one
         for fn in list(self._listeners.get(msg_type, [])):
             fn(message)
         if changed:

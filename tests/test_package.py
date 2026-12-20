@@ -60,3 +60,21 @@ def test_manifest():
     assert manifest["domain"] == "ovos"
     assert re.fullmatch(r"\d+\.\d+\.\d+((a|b|rc)\d+)?", manifest["version"])
     assert "emkay-voice/ha-ovos-integration" in manifest["documentation"]
+
+
+def test_the_state_is_matched_under_the_old_names():
+    """handle_message gives _update_from the old name of a message sent under
+    its ovos.* name (ovos_bus_names.legacy), so a case for an ovos.* name
+    would never match."""
+    from ovos_bus_names import NAMES
+    tree = ast.parse((PKG / "device" / "bus.py").read_text())
+    update = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "_update_from")
+    cases = {c.value for n in ast.walk(update) if isinstance(n, ast.MatchValue)
+             for c in [n.value] if isinstance(c, ast.Constant)}
+    assert cases & set(NAMES)
+    assert not cases & set(NAMES.values())
+
+
+def test_ovos_bus_names_is_a_requirement():
+    manifest = json.loads((PKG / "manifest.json").read_text())
+    assert any(r.startswith("ovos-bus-names") for r in manifest["requirements"])
