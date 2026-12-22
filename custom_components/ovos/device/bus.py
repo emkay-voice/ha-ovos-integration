@@ -40,6 +40,7 @@ CAP_VOLUME = "volume"          # mycroft.volume.get -> .response {percent, muted
 CAP_MIC = "mic"                # mycroft.mic.get_status -> .response {muted}
 CAP_LOCAL_ONLY = "local_only"  # ovos.local_only.status -> .response {enabled}
 CAP_KIOSK = "kiosk"            # ovos.kiosk.status -> .response {keep_awake, ...}
+CAP_BRAIN = "brain"            # mycroft.skills.is_ready -> .response {status}: it has an ovos-core
 CAP_NETLOG = "netlog"          # it sends ovos.network.request (#16)
 
 # What a network request is for (ovos.network.request's "kind", the same ids
@@ -53,7 +54,12 @@ PROBES = {
     "mycroft.mic.get_status": CAP_MIC,
     "ovos.local_only.status": CAP_LOCAL_ONLY,
     "ovos.kiosk.status": CAP_KIOSK,
+    "mycroft.skills.is_ready": CAP_BRAIN,
 }
+
+# The sessions of what is asked in Home Assistant's Assist (conversation.py).
+# They aren't the device's own, so they aren't its state either
+SESSION_PREFIX = "ha-assist-"
 
 STATE_IDLE = "idle"
 STATE_LISTENING = "listening"
@@ -111,6 +117,7 @@ class OvosDevice:
         self.transport: Transport | None = None
         self.info: dict[str, Any] = {}
         self.satellite = None   # its assist_satellite entity, when it is one (#11)
+        self.conversation = None    # hears what is said in Assist's sessions (#25, conversation.py)
         self.panel = None       # its control panel's coordinator (#15, panel.py)
         self.media_state: str | None = None   # its media player: playing / paused / idle
         self.media_url: str | None = None
@@ -235,6 +242,13 @@ class OvosDevice:
             return
         if self._mirror.is_copy(msg_type, data, message.get("context")):
             return
+        session = (message.get("context") or {}).get("session")
+        session_id = session.get("session_id") if isinstance(session, dict) else None
+        if isinstance(session_id, str) and session_id.startswith(SESSION_PREFIX):
+            # asked in Assist: the answer goes there, and nowhere else
+            if self.conversation is not None:
+                self.conversation(session_id, legacy(msg_type), message)
+            return
         for fut in self._waiters.pop(msg_type, []):
             if not fut.done():
                 fut.set_result(data)
@@ -287,6 +301,8 @@ class OvosDevice:
             case "mycroft.mic.mute.toggle":
                 self.send("mycroft.mic.get_status")
                 return False
+            case "mycroft.skills.is_ready.response":
+                self._found(CAP_BRAIN)
             case "ovos.local_only.status.response" | "ovos.local_only.changed":
                 self.local_only = bool(data.get("enabled"))
                 self._found(CAP_LOCAL_ONLY)

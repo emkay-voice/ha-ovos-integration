@@ -39,13 +39,25 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -q pytest ovos-bus-names
-      - run: pytest -q tests
+      - run: pytest -q tests/test_package.py
+
+  # in a real Home Assistant, with an OpenVoiceOS of our own at the other end
+  home-assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -q -r tests/ha/requirements.txt
+      - run: python -m pytest -q -c tests/ha/pytest.ini --rootdir . tests/ha
 
   # A GitHub release for the tag, with the commits since the previous tag as
   # release notes. Alpha/beta/rc tags (v0.9.1a1) become pre-releases.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [hassfest, hacs, test]
+    needs: [hassfest, hacs, test, home-assistant]
     runs-on: ubuntu-latest
     permissions:
       contents: write
