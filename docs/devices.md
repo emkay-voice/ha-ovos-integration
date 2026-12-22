@@ -116,6 +116,23 @@ Emkay sends it from its network log; on an ordinary OVOS,
 [ovos-phal-plugin-ha-link](https://github.com/emkay-voice/ovos-phal-plugin-ha-link)
 will (#15, #16).
 
+## The one who answers in Assist
+
+A device that has an ovos-core of its own (it answers `mycroft.skills.is_ready`)
+is a `conversation` entity, to be chosen as the conversation agent of an
+assistant. Not the satellites of a hub – they think with the hub, which is one
+itself – and not a device with Home Assistant as its brain.
+
+- A question → `recognizer_loop:utterance` `{utterances, lang}` with a session of
+  its own, `ha-assist-<conversation>`, in the context. OVOS says out loud only
+  what is in the device's own session (`default`), so the answer isn't heard in
+  the room. It isn't shown as the device's last question and answer either.
+- The answer is every `speak` in that session until `ovos.utterance.handled`; or
+  until one with `expect_response`, when a skill asks back. Then Assist listens again.
+- The session in the last message from the device is sent with the next
+  question, as it holds which skill is waiting for an answer.
+- No answer in 30 seconds, or not connected: said in a sentence.
+
 ## As an Assist satellite
 
 A device that sends audio (Emkay does) is also an ordinary Assist device:

@@ -21,6 +21,10 @@ kind of OVOS it is.
   and **backups** kept in Home Assistant.
 - **The network log** – what the device sent out of the house, and to whom,
   as an event and sensors.
+- **The Assist button can be Emkay** – choose your OpenVoiceOS as the one who
+  answers in Home Assistant's Assist, and ask its skills from the button, the
+  app on your phone and Home Assistant's own Voice speakers
+  ([how](#emkay-in-assist)).
 - **Assist satellites** – devices that send audio, like Emkay, are ordinary
   Assist devices: pick their pipeline in Home Assistant, announce on them,
   start a conversation, set timers.
@@ -57,6 +61,29 @@ Or by hand: copy `custom_components/ovos` into your Home Assistant's
      next to it, what Assist knows (*"turn off the light on the stairs"*) goes
      to Home Assistant.
 3. The device appears under *Settings → Devices & services → Discovered*. Add it.
+
+## Emkay in Assist
+
+Assist – the button at the top of Home Assistant – is answered by the
+*assistant* you have chosen, and each has a *conversation agent*. Every
+OpenVoiceOS that is connected and thinks for itself is one: Emkay Home, a Mark
+II, an Emkay with the brain on the device.
+
+1. *Settings → Voice assistants → Add assistant*. Call it Emkay.
+2. Under **Conversation agent**, choose your OpenVoiceOS – **Emkay Home**, for the house.
+3. Choose speech-to-text and text-to-speech as for any assistant.
+4. Pick it in Assist's window. To have it answer everywhere, make it the
+   preferred one: *⋮ → Set as preferred*.
+
+It is a choice: nothing changes until you make it, and Home Assistant's own
+assistant is still there beside it. The house answers Assist without saying it
+out loud at home, and when a skill asks back (*"which list?"*) you can answer.
+Assist shows text and speaks; Emkay's face and what a skill shows on the screen
+don't come along.
+
+*"Turn off the light"* still works: OpenVoiceOS asks Home Assistant's own agent
+about the home ([ovos-assist-pipeline-plugin](https://github.com/emkay-voice/ovos-assist-pipeline-plugin);
+Emkay Home has it from the start).
 
 ## More
 

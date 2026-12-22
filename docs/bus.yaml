@@ -23,6 +23,10 @@ emits:
     when: the device (re)connects – asks whether it is in local-only mode
     reply: ovos.local_only.status.response
     group: read
+  mycroft.skills.is_ready:
+    when: the device (re)connects – asks whether it has an ovos-core of its own, and so can answer in Assist
+    reply: mycroft.skills.is_ready.response
+    group: read
   ovos.kiosk.status:
     when: the device (re)connects – asks whether it is a kiosk that can keep its screen awake
     reply: ovos.kiosk.status.response
@@ -63,7 +67,9 @@ emits:
     data: {utterance: str, lang: str}
     group: control
   recognizer_loop:utterance:
-    when: the ovos.ask service is called – the device hears the sentence as if spoken
+    when: >-
+      the ovos.ask service is called – the device hears the sentence as if spoken; and what is asked
+      in Home Assistant's Assist, in a session of its own (ha-assist-…), so the answer isn't said out loud
     data: {utterances: [str], lang: str}
     group: control
 

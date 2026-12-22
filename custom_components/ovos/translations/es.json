@@ -1,0 +1,10 @@
+{
+  "exceptions": {
+    "not_connected": {
+      "message": "{name} no está conectado a Home Assistant ahora mismo."
+    },
+    "no_answer": {
+      "message": "{name} no ha respondido."
+    }
+  }
+}

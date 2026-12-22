@@ -171,5 +171,13 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "not_connected": {
+      "message": "{name} isn't connected to Home Assistant right now."
+    },
+    "no_answer": {
+      "message": "{name} didn't answer."
+    }
   }
 }

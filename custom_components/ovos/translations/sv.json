@@ -1,0 +1,10 @@
+{
+  "exceptions": {
+    "not_connected": {
+      "message": "{name} är inte ansluten till Home Assistant just nu."
+    },
+    "no_answer": {
+      "message": "{name} svarade inte."
+    }
+  }
+}
